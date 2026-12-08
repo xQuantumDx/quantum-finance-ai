@@ -2,7 +2,7 @@
 
 A modern, AI-powered personal finance dashboard built with Next.js 15, TypeScript, PostgreSQL, and Prisma. Features intelligent financial insights, budget tracking, transaction management, and beautiful data visualizations.
 
-![Quantum Finance AI Dashboard](https://via.placeholder.com/1200x600/3B82F6/FFFFFF?text=Quantum+Finance+AI)
+![Quantum Finance AI Dashboard](https://capsule-render.vercel.app/api?type=waving&height=300&color=gradient&customColorList=12,20,24,30&text=Quantum%20Finance%20AI&fontSize=50&fontColor=ffffff&animation=fadeIn&fontAlignY=40&desc=AI-Powered%20Personal%20Finance%20Platform&descAlignY=60)
 
 ## ✨ Features
 
