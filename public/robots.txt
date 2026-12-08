@@ -1,0 +1,17 @@
+# Quantum Finance AI - Robots.txt
+User-agent: *
+Allow: /
+
+# Disallow private routes
+Disallow: /auth/
+Disallow: /api/
+Disallow: /dashboard/
+Disallow: /settings/
+Disallow: /transactions/
+Disallow: /budgets/
+Disallow: /analytics/
+Disallow: /reports/
+Disallow: /ai/
+
+# Sitemap
+Sitemap: https://quantumfinance.ai/sitemap.xml

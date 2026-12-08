@@ -1,0 +1,192 @@
+// Prisma Schema for Quantum Finance AI
+// Database: PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum BudgetPeriod {
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+enum ReportFormat {
+  PDF
+  CSV
+}
+
+enum ReportStatus {
+  PENDING
+  GENERATING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  password      String?
+  image         String?
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  currency      String    @default("EUR")
+  locale        String    @default("en")
+  theme         String    @default("system") // light, dark, system
+
+  accounts      Account[]
+  sessions      Session[]
+  transactions  Transaction[]
+  budgets       Budget[]
+  reports       Report[]
+  aiInsights    AIInsight[]
+  categories    Category[]
+
+  @@index([email])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String
+  icon        String
+  color       String
+  type        TransactionType
+  isDefault   Boolean  @default(false)
+  userId      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions  Transaction[]
+
+  @@unique([name, userId])
+  @@index([userId])
+  @@index([type])
+}
+
+model Transaction {
+  id          String         @id @default(cuid())
+  amount      Decimal        @db.Decimal(12, 2)
+  date        DateTime
+  merchant    String
+  notes       String?        @db.Text
+  type        TransactionType
+  categoryId  String?
+  userId      String
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    Category?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+  @@index([userId, categoryId])
+  @@index([userId, type])
+  @@index([categoryId])
+}
+
+model Budget {
+  id          String       @id @default(cuid())
+  name        String
+  amount      Decimal      @db.Decimal(12, 2)
+  period      BudgetPeriod @default(MONTHLY)
+  categoryId  String
+  userId      String
+  startDate   DateTime
+  endDate     DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([userId, period])
+  @@index([userId, categoryId])
+  @@unique([userId, categoryId, period, startDate])
+}
+
+model Report {
+  id          String       @id @default(cuid())
+  title       String
+  format      ReportFormat
+  status      ReportStatus @default(PENDING)
+  fileUrl     String?
+  periodStart DateTime
+  periodEnd   DateTime
+  userId      String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  completedAt DateTime?
+
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model AIInsight {
+  id          String   @id @default(cuid())
+  type        String   // summary, habit, recommendation, risk, projection
+  title       String
+  content     String   @db.Text
+  confidence  Float    @default(0.0)
+  metadata    Json?
+  userId      String
+  periodStart DateTime
+  periodEnd   DateTime
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, type])
+}
